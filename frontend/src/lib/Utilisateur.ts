@@ -13,6 +13,7 @@ import { service } from "./service";
 export enum RoleValues {
   ROLE_BENEFICIAIRE = "ROLE_BENEFICIAIRE",
   ROLE_INTERVENANT = "ROLE_INTERVENANT",
+  ROLE_MEDECIN = "ROLE_MEDECIN",
   ROLE_GESTIONNAIRE = "ROLE_GESTIONNAIRE",
   ROLE_RENFORT = "ROLE_RENFORT",
   ROLE_ADMIN = "ROLE_ADMIN",
@@ -54,6 +55,7 @@ export const ROLES_PLANIFICATEURS = [
 ];
 
 export const ROLES = [
+  { value: RoleValues.ROLE_MEDECIN, label: "Médecin" },
   ...ROLES_PLANIFICATEURS,
   {
     value: RoleValues.ROLE_BENEFICIAIRE,
@@ -108,6 +110,7 @@ export interface IUtilisateurBase {
 }
 
 export const ROLES_SELECT = [
+  { value: RoleValues.ROLE_MEDECIN, label: "Médecin" },
   {
     label: getRoleLabel(RoleValues.ROLE_ADMIN),
     value: RoleValues.ROLE_ADMIN,
@@ -196,6 +199,10 @@ export class Utilisateur implements IUtilisateur {
 
   get isAdminTechnique(): boolean {
     return this.hasRole(RoleValues.ROLE_ADMIN_TECHNIQUE);
+  }
+
+  get isMedecin(): boolean {
+    return this.hasRole(RoleValues.ROLE_MEDECIN);
   }
 
   get isGestionnaire(): boolean {

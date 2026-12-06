@@ -108,6 +108,21 @@ class UtilisateurRepository extends ServiceEntityRepository
             ->getOneOrNullResult()['nb'];
     }
 
+    /** @return list<Utilisateur> */
+    public function findDestinatairesMessages(?string $uidExclu): array
+    {
+        $query = $this->createQueryBuilder('u')
+            ->where('u.destinataireTechnique = false')
+            ->andWhere('(u.admin = true OR u.gestionnaire = true OR u.medecin = true)')
+            ->orderBy('u.nom', 'ASC')
+            ->addOrderBy('u.prenom', 'ASC');
+        if ($uidExclu !== null) {
+            $query->andWhere('u.uid <> :uid')->setParameter('uid', $uidExclu);
+        }
+
+        return $query->getQuery()->getResult();
+    }
+
     public function preload(array $userIds, array $associations)
     {
         $queryBuilder = $this->createQueryBuilder('root');

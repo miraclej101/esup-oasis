@@ -345,7 +345,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Updates the Question resource.
+         * @description Updates the Question resource.
+         */
+        patch: operations["api_questions_id_patch"];
         trace?: never;
     };
     "/types_demandes": {
@@ -2572,6 +2576,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/messages/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Creates a Message resource.
+         * @description Creates a Message resource.
+         */
+        post: operations["api_messagesread_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves the collection of Message resources.
+         * @description Retrieves the collection of Message resources.
+         */
+        get: operations["api_messages_get_collection"];
+        put?: never;
+        /**
+         * Creates a Message resource.
+         * @description Creates a Message resource.
+         */
+        post: operations["api_messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/destinataires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves the collection of Message resources.
+         * @description Retrieves the collection of Message resources.
+         */
+        get: operations["api_messagesdestinataires_get_collection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves a Message resource.
+         * @description Retrieves a Message resource.
+         */
+        get: operations["api_messages_id_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Creates a Message resource.
+         * @description Creates a Message resource.
+         */
+        post: operations["api_messages_idread_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2797,6 +2905,11 @@ export interface components {
             fichier?: string | null;
         };
         "AvisEse.html-avis_ese.out": {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly auteur?: string | null;
             id?: number | null;
             libelle?: string;
             commentaire?: string | null;
@@ -2811,6 +2924,11 @@ export interface components {
             fichier?: string | null;
         };
         "AvisEse.jsonld-avis_ese.out": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly auteur?: string | null;
             id?: number | null;
             libelle?: string;
             commentaire?: string | null;
@@ -4816,6 +4934,8 @@ export interface components {
             choixMultiple?: boolean;
             optionsReponses?: components["schemas"]["OptionReponse.html-question.out"][];
             tableOptions?: string | null;
+            readonly modifiableParMedecin?: boolean;
+            readonly receptionAutomatiqueApresDepotMedecin?: boolean;
         };
         "Question.jsonld-question.out": components["schemas"]["HydraItemBaseSchema"] & {
             id?: number | null;
@@ -4826,6 +4946,8 @@ export interface components {
             choixMultiple?: boolean;
             optionsReponses?: components["schemas"]["OptionReponse.jsonld-question.out"][];
             tableOptions?: string | null;
+            readonly modifiableParMedecin?: boolean;
+            readonly receptionAutomatiqueApresDepotMedecin?: boolean;
         };
         "QuestionDemande.html-demande.out": {
             id?: number | null;
@@ -4834,6 +4956,10 @@ export interface components {
             typeReponse?: string;
             obligatoire?: boolean;
             choixMultiple?: boolean;
+            /** @default false */
+            modifiableParMedecin: boolean;
+            /** @default false */
+            receptionAutomatiqueApresDepotMedecin: boolean;
             reponse?: components["schemas"]["ReponseDemande.html-demande.out"] | null;
             readonly question?: string;
         };
@@ -4844,6 +4970,10 @@ export interface components {
             typeReponse?: string;
             obligatoire?: boolean;
             choixMultiple?: boolean;
+            /** @default false */
+            modifiableParMedecin: boolean;
+            /** @default false */
+            receptionAutomatiqueApresDepotMedecin: boolean;
             reponse?: components["schemas"]["ReponseDemande.jsonld-demande.out"] | null;
             readonly question?: string;
         };
@@ -5455,7 +5585,7 @@ export interface components {
             emailPerso?: string | null;
             telPerso?: string | null;
             contactUrgence?: string | null;
-            roles?: ("ROLE_ADMIN" | "ROLE_GESTIONNAIRE" | "ROLE_RENFORT" | "ROLE_USER" | "ROLE_BENEFICIAIRE" | "ROLE_DEMANDEUR" | "ROLE_INTERVENANT" | "ROLE_PLANIFICATEUR" | "ROLE_ADMIN_TECHNIQUE" | "ROLE_MEMBRE_COMMISSION" | "ROLE_REFERENT_COMPOSANTE" | "ROLE_VALIDER_CONFORMITE_DEMANDE" | "ROLE_ATTRIBUER_PROFIL")[];
+            roles?: ("ROLE_ADMIN" | "ROLE_GESTIONNAIRE" | "ROLE_MEDECIN" | "ROLE_RENFORT" | "ROLE_USER" | "ROLE_BENEFICIAIRE" | "ROLE_DEMANDEUR" | "ROLE_INTERVENANT" | "ROLE_PLANIFICATEUR" | "ROLE_ADMIN_TECHNIQUE" | "ROLE_MEMBRE_COMMISSION" | "ROLE_REFERENT_COMPOSANTE" | "ROLE_VALIDER_CONFORMITE_DEMANDE" | "ROLE_ATTRIBUER_PROFIL")[];
             services?: string[];
             campus?: string[];
             competences?: string[];
@@ -5522,7 +5652,7 @@ export interface components {
             emailPerso?: string | null;
             telPerso?: string | null;
             contactUrgence?: string | null;
-            roles?: ("ROLE_ADMIN" | "ROLE_GESTIONNAIRE" | "ROLE_RENFORT" | "ROLE_USER" | "ROLE_BENEFICIAIRE" | "ROLE_DEMANDEUR" | "ROLE_INTERVENANT" | "ROLE_PLANIFICATEUR" | "ROLE_ADMIN_TECHNIQUE" | "ROLE_MEMBRE_COMMISSION" | "ROLE_REFERENT_COMPOSANTE" | "ROLE_VALIDER_CONFORMITE_DEMANDE" | "ROLE_ATTRIBUER_PROFIL")[];
+            roles?: ("ROLE_ADMIN" | "ROLE_GESTIONNAIRE" | "ROLE_MEDECIN" | "ROLE_RENFORT" | "ROLE_USER" | "ROLE_BENEFICIAIRE" | "ROLE_DEMANDEUR" | "ROLE_INTERVENANT" | "ROLE_PLANIFICATEUR" | "ROLE_ADMIN_TECHNIQUE" | "ROLE_MEMBRE_COMMISSION" | "ROLE_REFERENT_COMPOSANTE" | "ROLE_VALIDER_CONFORMITE_DEMANDE" | "ROLE_ATTRIBUER_PROFIL")[];
             services?: string[];
             campus?: string[];
             competences?: string[];
@@ -5597,7 +5727,7 @@ export interface components {
             emailPerso?: string | null;
             telPerso?: string | null;
             contactUrgence?: string | null;
-            roles?: ("ROLE_ADMIN" | "ROLE_GESTIONNAIRE" | "ROLE_RENFORT" | "ROLE_USER" | "ROLE_BENEFICIAIRE" | "ROLE_DEMANDEUR" | "ROLE_INTERVENANT" | "ROLE_PLANIFICATEUR" | "ROLE_ADMIN_TECHNIQUE" | "ROLE_MEMBRE_COMMISSION" | "ROLE_REFERENT_COMPOSANTE" | "ROLE_VALIDER_CONFORMITE_DEMANDE" | "ROLE_ATTRIBUER_PROFIL")[];
+            roles?: ("ROLE_ADMIN" | "ROLE_GESTIONNAIRE" | "ROLE_MEDECIN" | "ROLE_RENFORT" | "ROLE_USER" | "ROLE_BENEFICIAIRE" | "ROLE_DEMANDEUR" | "ROLE_INTERVENANT" | "ROLE_PLANIFICATEUR" | "ROLE_ADMIN_TECHNIQUE" | "ROLE_MEMBRE_COMMISSION" | "ROLE_REFERENT_COMPOSANTE" | "ROLE_VALIDER_CONFORMITE_DEMANDE" | "ROLE_ATTRIBUER_PROFIL")[];
             services?: string[];
             campus?: string[];
             competences?: string[];
@@ -5696,6 +5826,174 @@ export interface components {
             debut: string;
             /** Format: date-time */
             fin?: string | null;
+        };
+        "AvisEse.html-avis_ese.out_validation.decisionNonVerrouillee.delete": {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly auteur?: string | null;
+            id?: number | null;
+            libelle?: string;
+            commentaire?: string | null;
+            /** Format: date-time */
+            debut?: string;
+            /** Format: date-time */
+            fin?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            fichier?: string | null;
+        };
+        "AvisEse.jsonld-avis_ese.out_validation.decisionNonVerrouillee.delete": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly auteur?: string | null;
+            id?: number | null;
+            libelle?: string;
+            commentaire?: string | null;
+            /** Format: date-time */
+            debut?: string;
+            /** Format: date-time */
+            fin?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            fichier?: string | null;
+        };
+        "Message-message.in": {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            demande?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            beneficiaire: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            expediteur?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            destinataire?: string | null;
+            /** @description Recipient UID accepted by the messaging-specific composer. */
+            destinataireUid?: string | null;
+            destinataireUids?: string[];
+            contenu: string | null;
+        };
+        "Message.MessageDestinataire.html-message.out": {
+            uid?: string;
+            prenom?: string;
+            nom?: string;
+            roles?: string[];
+        };
+        "Message.MessageDestinataire.jsonld-message.out": components["schemas"]["HydraItemBaseSchema"] & {
+            uid?: string;
+            prenom?: string;
+            nom?: string;
+            roles?: string[];
+        };
+        "Message.html-message.out": {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            demande?: string | null;
+            id?: number | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            beneficiaire: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            expediteur?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            destinataire?: string | null;
+            destinataires?: components["schemas"]["MessageDestinataireEtat.html-message.out"][];
+            expediteurUidAffichage?: string | null;
+            expediteurPrenom?: string | null;
+            expediteurNom?: string | null;
+            destinataireUidAffichage?: string | null;
+            destinatairePrenom?: string | null;
+            destinataireNom?: string | null;
+            contenu: string | null;
+            /** Format: date-time */
+            dateCreation?: string | null;
+            /** Format: date-time */
+            dateModification?: string | null;
+            /** Format: date-time */
+            dateLecture?: string | null;
+        };
+        "Message.jsonld-message.out": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            demande?: string | null;
+            id?: number | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            beneficiaire: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            expediteur?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            destinataire?: string | null;
+            destinataires?: components["schemas"]["MessageDestinataireEtat.jsonld-message.out"][];
+            expediteurUidAffichage?: string | null;
+            expediteurPrenom?: string | null;
+            expediteurNom?: string | null;
+            destinataireUidAffichage?: string | null;
+            destinatairePrenom?: string | null;
+            destinataireNom?: string | null;
+            contenu: string | null;
+            /** Format: date-time */
+            dateCreation?: string | null;
+            /** Format: date-time */
+            dateModification?: string | null;
+            /** Format: date-time */
+            dateLecture?: string | null;
+        };
+        "MessageDestinataireEtat.html-message.out": {
+            uid?: string;
+            prenom?: string;
+            nom?: string;
+            /** Format: date-time */
+            dateLecture?: string | null;
+        };
+        "MessageDestinataireEtat.jsonld-message.out": {
+            uid?: string;
+            prenom?: string;
+            nom?: string;
+            /** Format: date-time */
+            dateLecture?: string | null;
+        };
+        "Question.QuestionMedecinConfiguration.jsonMergePatch": {
+            modifiableParMedecin?: boolean | null;
+            receptionAutomatiqueApresDepotMedecin?: boolean | null;
         };
     };
     responses: never;
@@ -15965,6 +16263,403 @@ export interface operations {
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_questions_id_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Question identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The updated Question resource */
+        requestBody: {
+            content: {
+                "application/merge-patch+json": components["schemas"]["Question.QuestionMedecinConfiguration.jsonMergePatch"];
+            };
+        };
+        responses: {
+            /** @description Question resource updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Question.jsonld-question.out"];
+                    "text/html": components["schemas"]["Question.html-question.out"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_messagesread_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new Message resource */
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description Message resource created */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_messages_get_collection: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                itemsPerPage?: number;
+                "beneficiaire.uid"?: string;
+                "beneficiaire.uid[]"?: string[];
+                "expediteur.uid"?: string;
+                "expediteur.uid[]"?: string[];
+                "destinataires.destinataire.uid"?: string;
+                "destinataires.destinataire.uid[]"?: string[];
+                "demande.id"?: number;
+                "demande.id[]"?: number[];
+                /** @description Messages non lus par le destinataire connecté. */
+                nonLu?: boolean;
+                "order[dateCreation]"?: "asc" | "desc";
+                "exists[destinataires.dateLecture]"?: boolean;
+                "exists[demande]"?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Message collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchema"] & {
+                        "hydra:member": components["schemas"]["Message.jsonld-message.out"][];
+                    };
+                    "text/html": components["schemas"]["Message.html-message.out"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new Message resource */
+        requestBody: {
+            content: {
+                "application/ld+json": components["schemas"]["Message-message.in"];
+                "text/html": components["schemas"]["Message-message.in"];
+            };
+        };
+        responses: {
+            /** @description Message resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Message.jsonld-message.out"];
+                    "text/html": components["schemas"]["Message.html-message.out"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_messagesdestinataires_get_collection: {
+        parameters: {
+            query?: {
+                "beneficiaire.uid"?: string;
+                "beneficiaire.uid[]"?: string[];
+                "expediteur.uid"?: string;
+                "expediteur.uid[]"?: string[];
+                "destinataires.destinataire.uid"?: string;
+                "destinataires.destinataire.uid[]"?: string[];
+                "demande.id"?: number;
+                "demande.id[]"?: number[];
+                /** @description Messages non lus par le destinataire connecté. */
+                nonLu?: boolean;
+                "order[dateCreation]"?: "asc" | "desc";
+                "exists[destinataires.dateLecture]"?: boolean;
+                "exists[demande]"?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Message collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchemaNoPagination"] & {
+                        "hydra:member": components["schemas"]["Message.MessageDestinataire.jsonld-message.out"][];
+                    };
+                    "text/html": components["schemas"]["Message.MessageDestinataire.html-message.out"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_messages_id_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Message identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Message resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Message.jsonld-message.out"];
+                    "text/html": components["schemas"]["Message.html-message.out"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_messages_idread_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Message identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new Message resource */
+        requestBody: {
+            content: {
+                "application/ld+json": components["schemas"]["Message-message.in"];
+                "text/html": components["schemas"]["Message-message.in"];
+            };
+        };
+        responses: {
+            /** @description Message resource created */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };

@@ -10,6 +10,8 @@
 
 import { useApi } from "@context/api/ApiProvider";
 import { Skeleton, Space, Tabs, Typography } from "antd";
+import { TabMessages } from "@controls/TabsContent/TabMessages";
+import MessagesBadge from "@controls/Badge/MessagesBadge";
 import React from "react";
 import "@controls/Description/DossierBeneficiaire.scss";
 import {
@@ -137,6 +139,19 @@ export default function DossierBeneficiaire(props: { beneficiaireId: string }): 
             children: <TabAvisEse utilisateurId={props.beneficiaireId as string} />,
             icon: <MedicineBoxOutlined />,
           },
+          ...(user?.isGestionnaire || user?.isMedecin
+            ? [
+                {
+                  key: "messages",
+                  label: (
+                    <Space>
+                      Messages <MessagesBadge utilisateurId={props.beneficiaireId} />
+                    </Space>
+                  ),
+                  children: <TabMessages utilisateurId={props.beneficiaireId as string} />,
+                },
+              ]
+            : []),
           {
             key: "entretiens",
             label: (
