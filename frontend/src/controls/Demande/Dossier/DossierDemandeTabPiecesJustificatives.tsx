@@ -8,14 +8,16 @@
  */
 
 import React from "react";
-import { List, Space } from "antd";
-import { MinusOutlined } from "@ant-design/icons";
-
+import { Button, Flex, Form, List, Space } from "antd";
+import { CloseOutlined, EditOutlined, MinusOutlined } from "@ant-design/icons";
+import { useAuth } from "@/auth/AuthProvider";
 import { QuestionnaireQuestion, useQuestionnaire } from "@context/demande/QuestionnaireProvider";
+import { QuestionFile } from "@controls/Questionnaire/Question/QuestionFile";
 import { QuestionFileItem } from "@controls/Questionnaire/Question/QuestionFileItem";
 
 export function DossierDemandeTabPiecesJustificatives(): React.ReactElement {
-  const { questionnaire } = useQuestionnaire();
+  const { user } = useAuth();
+  const { questionnaire, etatDemande, form, mode, setMode, submitting } = useQuestionnaire();
 
   const questions: QuestionnaireQuestion[] = React.useMemo(() => {
     return (
@@ -29,30 +31,62 @@ export function DossierDemandeTabPiecesJustificatives(): React.ReactElement {
     );
   }, [questionnaire]);
 
+  const peutEditerPieces =
+    user?.isMedecin &&
+    !user.isGestionnaire &&
+    etatDemande?.gestionnairePeutModifier &&
+    questions.some((question) => question.modifiableParMedecin);
+  const edition = peutEditerPieces && mode === "saisie";
+
   return (
     <div>
-      <h2>Pièces justificatives</h2>
+      <Flex justify="space-between" align="center" className="mb-2">
+        <h2>Pièces justificatives</h2>
+        {peutEditerPieces && (
+          <Button
+            type={edition ? "default" : "primary"}
+            icon={edition ? <CloseOutlined aria-hidden /> : <EditOutlined aria-hidden />}
+            disabled={submitting}
+            onClick={() => setMode(edition ? "preview" : "saisie")}
+          >
+            {edition ? "Quitter l'édition" : "Modifier les pièces justificatives"}
+          </Button>
+        )}
+      </Flex>
 
-      <List className="ant-list-radius">
-        {questions.map((question) => (
-          <List.Item key={question["@id"]}>
-            <div className="w-100 d-block">
-              <Space className="question w-100 semi-bold" orientation="horizontal">
-                <MinusOutlined aria-hidden={true} />
-                <div>{question.libelle}</div>
-              </Space>
+      <Form
+        component={edition ? "form" : false}
+        form={edition ? form : undefined}
+        layout="vertical"
+        className="type-demande"
+      >
+        <List className="ant-list-radius">
+          {questions.map((question) => (
+            <List.Item key={question["@id"]}>
+              {edition && question.modifiableParMedecin ? (
+                <QuestionFile question={question} />
+              ) : (
+                <div className="w-100 d-block">
+                  <Space className="question w-100 semi-bold" orientation="horizontal">
+                    <MinusOutlined aria-hidden={true} />
+                    <div>{question.libelle}</div>
+                  </Space>
 
-              {question.reponse?.piecesJustificatives?.map((pj) => (
-                <QuestionFileItem key={pj} file={{ uid: pj, name: pj, status: "done", url: pj }} />
-              ))}
-              {(!question.reponse?.piecesJustificatives ||
-                question.reponse?.piecesJustificatives?.length === 0) && (
-                <div className="text-legende">Aucune pièce justificative</div>
+                  {question.reponse?.piecesJustificatives?.map((pj) => (
+                    <QuestionFileItem
+                      key={pj}
+                      file={{ uid: pj, name: pj, status: "done", url: pj }}
+                    />
+                  ))}
+                  {!question.reponse?.piecesJustificatives?.length && (
+                    <div className="text-legende">Aucune pièce justificative</div>
+                  )}
+                </div>
               )}
-            </div>
-          </List.Item>
-        ))}
-      </List>
+            </List.Item>
+          ))}
+        </List>
+      </Form>
     </div>
   );
 }

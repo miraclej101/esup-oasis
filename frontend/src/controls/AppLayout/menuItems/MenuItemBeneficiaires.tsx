@@ -35,7 +35,11 @@ export const menuItemBeneficiaires = (
         className="no-hover p-0"
         onClick={() => {
           setSelectedKey("beneficiaires");
-          navigate(user.isGestionnaire ? "/beneficiaires" : "/amenagements?mode=amenagement");
+          navigate(
+            user.isGestionnaire || user.isMedecin
+              ? "/beneficiaires"
+              : "/amenagements?mode=amenagement",
+          );
         }}
       >
         {labels?.MENU_BENEFICIAIRES ?? "Bénéficiaires"}

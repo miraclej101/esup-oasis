@@ -54,6 +54,11 @@ export function useQuestionFileUpload(question: QuestionnaireQuestion) {
   }
 
   function removeFile(pieceJustificativeId: string) {
+    if (
+      mode === "preview" ||
+      (auth.user?.isMedecin && !auth.user.isGestionnaire && !question.modifiableParMedecin)
+    )
+      return;
     savedPjIdsRef.current = savedPjIdsRef.current.filter((id) => id !== pieceJustificativeId);
     envoyerReponse(
       savedPjIdsRef.current,
@@ -69,7 +74,9 @@ export function useQuestionFileUpload(question: QuestionnaireQuestion) {
     name: "file",
     fileList: fileList,
     multiple: question.choixMultiple ?? false,
-    disabled: mode === "preview",
+    disabled:
+      mode === "preview" ||
+      (!!auth.user?.isMedecin && !auth.user.isGestionnaire && !question.modifiableParMedecin),
     accept: ACCEPT_FICHIERS,
     customRequest: async (options) => {
       const { onSuccess, onError, file } = options;

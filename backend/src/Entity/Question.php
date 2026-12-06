@@ -76,6 +76,12 @@ class Question
     #[Map(if: false)]
     private ?bool $choixMultiple = false;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $modifiableParMedecin = false;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $receptionAutomatiqueApresDepotMedecin = false;
+
     #[ORM\Column(length: 255, nullable: true)]
     #[Map(if: false)]
     private ?string $tableOptions = null;
@@ -239,6 +245,26 @@ class Question
     public function isChoixMultiple(): ?bool
     {
         return $this->choixMultiple;
+    }
+
+    public function isModifiableParMedecin(): bool
+    {
+        return $this->modifiableParMedecin;
+    }
+
+    public function setModifiableParMedecin(bool $value): void
+    {
+        $this->modifiableParMedecin = $value;
+    }
+
+    public function isReceptionAutomatiqueApresDepotMedecin(): bool
+    {
+        return $this->receptionAutomatiqueApresDepotMedecin;
+    }
+
+    public function setReceptionAutomatiqueApresDepotMedecin(bool $value): void
+    {
+        $this->receptionAutomatiqueApresDepotMedecin = $value;
     }
 
     public function setChoixMultiple(bool $choixMultiple): static

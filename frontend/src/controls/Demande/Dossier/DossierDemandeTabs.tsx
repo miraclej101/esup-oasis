@@ -11,6 +11,9 @@ import { IDemande, ITypeDemande } from "@api";
 import { Button, Form, FormInstance, Tabs, TabsProps } from "antd";
 import { RefsTourDemande } from "@routes/gestionnaire/demandeurs/Demande";
 import React from "react";
+import { useAuth } from "@/auth/AuthProvider";
+import { TabMessages } from "@controls/TabsContent/TabMessages";
+import MessagesBadge from "@controls/Badge/MessagesBadge";
 import { FONCTIONNALITES, useQuestionnaire } from "@context/demande/QuestionnaireProvider";
 import { TabIdentite } from "@controls/TabsContent/TabIdentite";
 import {
@@ -21,7 +24,6 @@ import {
   HistoryOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { getEtatDemandeInfo } from "@lib";
 import { EtapeDemande } from "@controls/Questionnaire/EtapeDemande";
 import { DossierDemandeTabPiecesJustificatives } from "@controls/Demande/Dossier/DossierDemandeTabPiecesJustificatives";
 import { DossierDemandeTabHistorique } from "@controls/Demande/Dossier/DossierDemandeTabHistorique";
@@ -32,7 +34,13 @@ export function DossierDemandeTabs(props: {
   form?: FormInstance<ITypeDemande>;
   refs?: RefsTourDemande;
 }): React.ReactElement {
-  const { questUtils, mode, setMode } = useQuestionnaire();
+  const { user } = useAuth();
+  const { questUtils, mode, setMode, etatDemande } = useQuestionnaire();
+  const medecinSansGestionnaire = user?.isMedecin && !user.isGestionnaire;
+  const peutEditerQuestionnaire =
+    !medecinSansGestionnaire &&
+    questUtils?.isGrantedQuestionnaire(FONCTIONNALITES.DECLARER_RECEPTIONNEE) &&
+    etatDemande?.gestionnairePeutModifier;
   const tabsItems: TabsProps["items"] = [
     {
       key: "identite",
@@ -51,27 +59,29 @@ export function DossierDemandeTabs(props: {
       .map((e, index) => ({
         key: e["@id"] as string,
         label: e.libelle,
-        icon: <FileOutlined />,
+        icon: <FileOutlined aria-hidden />,
+        destroyOnHidden: medecinSansGestionnaire,
         children: (
           <Form<ITypeDemande>
             className="type-demande"
             form={props.form}
             layout="vertical"
             initialValues={questUtils?.getFormInitialValues()}
-            disabled={mode === "preview"}
+            disabled={mode === "preview" || medecinSansGestionnaire}
           >
-            {questUtils?.isGrantedQuestionnaire(FONCTIONNALITES.DECLARER_RECEPTIONNEE) &&
-              getEtatDemandeInfo(props.demande.etat as string)?.gestionnairePeutModifier && (
-                <Button
-                  type={mode === "saisie" ? undefined : "primary"}
-                  icon={mode === "saisie" ? <CloseOutlined /> : <EditOutlined />}
-                  className="float-right"
-                  disabled={false}
-                  onClick={() => setMode(mode === "saisie" ? "preview" : "saisie")}
-                >
-                  {mode === "saisie" ? "Quitter l'édition" : "Éditer le questionnaire"}
-                </Button>
-              )}
+            {peutEditerQuestionnaire && (
+              <Button
+                type={mode === "saisie" ? undefined : "primary"}
+                icon={
+                  mode === "saisie" ? <CloseOutlined aria-hidden /> : <EditOutlined aria-hidden />
+                }
+                className="float-right"
+                disabled={false}
+                onClick={() => setMode(mode === "saisie" ? "preview" : "saisie")}
+              >
+                {mode === "saisie" ? "Quitter l'édition" : "Éditer le questionnaire"}
+              </Button>
+            )}
             {/* +1 pour le décallage dû au retrait de l'étape initiale */}
             <EtapeDemande etapeIndex={index + 1} />
           </Form>
@@ -81,8 +91,30 @@ export function DossierDemandeTabs(props: {
       key: "pj",
       label: "Pièces justificatives",
       children: <DossierDemandeTabPiecesJustificatives />,
-      icon: <FileTextOutlined />,
+      icon: <FileTextOutlined aria-hidden />,
     },
+    ...(user?.isGestionnaire || user?.isMedecin
+      ? [
+          {
+            key: "messages",
+            label: (
+              <>
+                Messages{" "}
+                <MessagesBadge
+                  utilisateurId={props.demande.demandeur?.["@id"] ?? ""}
+                  demandeId={props.demande["@id"]}
+                />
+              </>
+            ),
+            children: (
+              <TabMessages
+                utilisateurId={props.demande.demandeur?.["@id"] as string}
+                demandeId={props.demande["@id"]}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "historique",
       label: "Historique des actions",

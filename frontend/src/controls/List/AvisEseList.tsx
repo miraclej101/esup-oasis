@@ -14,6 +14,7 @@ import { CommentOutlined, DeleteOutlined, EditOutlined } from "@ant-design/icons
 import { AvisEseAvatar } from "@controls/Avatars/AvisEseAvatar";
 import { getLibellePeriode, isEnCoursSurPeriode } from "@utils/dates";
 import { Fichier } from "@controls/Fichier/Fichier";
+import { useAuth } from "@/auth/AuthProvider";
 import React from "react";
 import { EllipsisParagraph } from "@controls/Typography/EllipsisParagraph";
 import { env } from "@/env";
@@ -26,6 +27,9 @@ export function AvisEseList(props: {
   verrou?: string;
 }) {
   const { message } = App.useApp();
+  const { user } = useAuth();
+  const medecinSansDroitsGestionnaire = user?.isMedecin && !user.isGestionnaire;
+  const auteurCourant = user?.["@id"] || `/utilisateurs/${user?.uid}`;
   const mutateDeleteAvis = useApi().useDelete({
     path: "/utilisateurs/{uid}/avis_ese/{id}",
     invalidationQueryKeys: [QK_UTILISATEURS_AVIS_ESE, QK_BENEFICIAIRES, props.utilisateurId],
@@ -59,7 +63,10 @@ export function AvisEseList(props: {
                   <Button
                     type="link"
                     icon={<EditOutlined />}
-                    disabled={!!props.verrou}
+                    disabled={
+                      !!props.verrou ||
+                      (!!medecinSansDroitsGestionnaire && a.auteur !== auteurCourant)
+                    }
                     onClick={() => {
                       props.setEditedItem(a);
                     }}
@@ -70,7 +77,7 @@ export function AvisEseList(props: {
                 <Popconfirm
                   key="delete"
                   title="Supprimer l'avis ESE ?"
-                  disabled={!!props.verrou}
+                  disabled={!!props.verrou || !!medecinSansDroitsGestionnaire}
                   onConfirm={() => {
                     mutateDeleteAvis.mutate({
                       "@id": a["@id"] as string,
@@ -83,7 +90,7 @@ export function AvisEseList(props: {
                       type="link"
                       danger
                       icon={<DeleteOutlined />}
-                      disabled={!!props.verrou}
+                      disabled={!!props.verrou || !!medecinSansDroitsGestionnaire}
                     >
                       Supprimer
                     </Button>

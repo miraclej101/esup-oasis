@@ -19,6 +19,9 @@ use App\ApiResource\Reponse;
 use App\ApiResource\Telechargement;
 use App\Entity\EtatDemande;
 use App\Entity\Question;
+use App\Entity\Utilisateur;
+use App\Message\DocumentsMedecinDeposes;
+use App\Service\DocumentDepositNotifier;
 use App\Message\EtatDemandeModifieMessage;
 use App\Message\RessourceCollectionModifieeMessage;
 use App\Message\RessourceModifieeMessage;
@@ -51,6 +54,7 @@ class ReponseProcessor implements ProcessorInterface
         private readonly OptionReponseProvider $optionReponseProvider,
         private readonly MessageBusInterface $messageBus,
         private readonly Security $security,
+        private readonly DocumentDepositNotifier $documents,
     ) {}
 
     /**
@@ -119,6 +123,7 @@ class ReponseProcessor implements ProcessorInterface
         /**
          * Fichiers attachés
          */
+        $previousFileIds = $reponse->getPiecesJustificatives()->map(static fn($fichier) => $fichier->getId())->toArray();
         $reponse->setPiecesJustificatives(array_map(
             fn(Telechargement $pj) => $this->fichierRepository->find($pj->id),
             $data->piecesJustificatives,
@@ -130,7 +135,19 @@ class ReponseProcessor implements ProcessorInterface
          * Est-ce qu'on a validé tout le questionnaire?
          */
         $demandeResource = new Demande($demande);
-        if ($question->getTypeReponse() == Question::TYPE_SUBMIT) {
+        $nouveauxFichiers = [];
+        if ($question->getTypeReponse() === Question::TYPE_FILE
+            && $question->isModifiableParMedecin()
+            && $question->isReceptionAutomatiqueApresDepotMedecin()
+            && $this->security->isGranted(Utilisateur::ROLE_MEDECIN)) {
+            $fileIds = $reponse->getPiecesJustificatives()->map(static fn($fichier) => $fichier->getId())->toArray();
+            $nouveauxFichiers = array_values(array_diff($fileIds, $previousFileIds));
+        }
+        $receptionMedecin = $nouveauxFichiers !== [] && in_array(
+            $demande->getEtat()?->getId(), [EtatDemande::EN_COURS, EtatDemande::NON_CONFORME], true,
+        );
+
+        if ($question->getTypeReponse() === Question::TYPE_SUBMIT || $receptionMedecin) {
             //vérification faite en amont par ValidationDemandePossibleConstraintValidator
             $etatPrecedent = $demande->getEtat();
             $demande->setEtat($this->etatDemandeRepository->find(EtatDemande::RECEPTIONNEE));
@@ -145,12 +162,17 @@ class ReponseProcessor implements ProcessorInterface
                     $this->security->getuser()->getUserIdentifier(),
                     null,
                     null,
+                    $receptionMedecin ? new DocumentsMedecinDeposes($nouveauxFichiers, reponseId: $reponse->getId(), confirmationReception: true) : null,
                 ),
             );
         }
 
         //la demande doit être invalidée dans tous les cas - recalcul du champ 'complete"
         $this->messageBus->dispatch(new RessourceModifieeMessage($demandeResource));
+
+        if (!$receptionMedecin && $nouveauxFichiers !== []) {
+            $this->documents->queue(new DocumentsMedecinDeposes($nouveauxFichiers, reponseId: $reponse->getId()));
+        }
 
         return new Reponse($reponse);
     }

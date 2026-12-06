@@ -49,6 +49,19 @@
                                                 avec la personne en charge de d'accompagnement spécifique au Service
                                                 {{ APP_SERVICE }} de votre campus.{% endif %}</p>
 
+                                            {% if nomsFichiers|default([]) is not empty %}
+                                                {% if nomsFichiers|length == 1 %}
+                                                    <p>Vous trouverez en pièce jointe le document ajouté à votre demande.</p>
+                                                {% else %}
+                                                    <p>Vous trouverez en pièce jointe les documents ajoutés à votre demande.</p>
+                                                {% endif %}
+                                                <ul>
+                                                    {% for nom in nomsFichiers %}
+                                                        <li>{{ nom }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+
                                             <p class="last">{{ APP_SERVICE_DENOMINATION|articleDefini(APP_SERVICE_ARTICLE|capitalize) }}
                                                 .</p>
                                         </td>

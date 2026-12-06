@@ -21,7 +21,13 @@ readonly class EtatDemandeModifieMessage
         private string $uidUtilisateurModif,
         private ?string $commentaire,
         private ?int $idProfil,
+        private ?DocumentsMedecinDeposes $depotMedecin = null,
     ) {}
+
+    public function getDepotMedecin(): ?DocumentsMedecinDeposes
+    {
+        return $this->depotMedecin ?? null;
+    }
 
     public function getIdEtat(): int
     {

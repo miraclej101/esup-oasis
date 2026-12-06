@@ -16,6 +16,8 @@ use ApiPlatform\Doctrine\Orm\State\Options;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
+use App\State\Question\QuestionMedecinProcessor;
 use ApiPlatform\OpenApi\Model\Operation;
 use App\State\Question\QuestionProvider;
 use ReflectionProperty;
@@ -24,6 +26,14 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ApiResource(
     operations: [
         new Get(openapi: new Operation(tags: ['Demandes']), provider: QuestionProvider::class),
+        new Patch(
+            uriTemplate: self::ITEM_URI,
+            security: "is_granted('ROLE_ADMIN')",
+            input: QuestionMedecinConfiguration::class,
+            read: false,
+            map: false,
+            processor: QuestionMedecinProcessor::class,
+        ),
     ],
     normalizationContext: ['groups' => [self::GROUP_OUT]],
     stateOptions: new Options(entityClass: \App\Entity\Question::class),
@@ -127,6 +137,16 @@ class Question
             }
             return $this->tableOptions ?? null;
         }
+    }
+
+    #[Groups([self::GROUP_OUT])]
+    public bool $modifiableParMedecin {
+        get => $this->entity?->isModifiableParMedecin() ?? false;
+    }
+
+    #[Groups([self::GROUP_OUT])]
+    public bool $receptionAutomatiqueApresDepotMedecin {
+        get => $this->entity?->isReceptionAutomatiqueApresDepotMedecin() ?? false;
     }
 
     public function __construct(

@@ -33,6 +33,7 @@ export type QuestionnaireQuestion = {
   typeReponse: string;
   obligatoire: boolean;
   choixMultiple: boolean;
+  modifiableParMedecin?: boolean;
   reponse?: QuestionnaireReponse;
 };
 

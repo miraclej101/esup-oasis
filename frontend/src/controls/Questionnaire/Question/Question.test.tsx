@@ -11,6 +11,10 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Question } from "./Question";
 
+vi.mock("@/auth/AuthProvider", () => ({
+  useAuth: () => ({ user: undefined }),
+}));
+
 // Le dispatcher route vers un composant feuille selon `typeReponse` :
 // on stube chaque feuille pour vérifier le routage sans rendre tout l'arbre.
 vi.mock("@controls/Questionnaire/Question/QuestionText", () => ({

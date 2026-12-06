@@ -38,6 +38,7 @@ readonly class AvisEsePostProcessor implements ProcessorInterface
         private Security $security,
         private UtilisateurRepository $utilisateurs,
         private AvisEseDossierAccess $acces,
+        private \App\Service\DocumentDepositNotifier $documents,
     ) {}
 
     /**
@@ -68,6 +69,7 @@ readonly class AvisEsePostProcessor implements ProcessorInterface
         $auteur = $this->security->getUser();
         $entity->setAuteur($auteur instanceof Utilisateur ? $auteur : null);
         $this->avisEseRepository->save($entity, true);
+        $this->documents->avis($entity, null);
 
         $this->messageBus->dispatch(new AvisEseModifieMessage($entity));
 

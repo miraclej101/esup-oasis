@@ -43,6 +43,11 @@ export function buildRoleMenuItems(
     items.push(...(menuItemPlanningPlanificateur(setSelectedKey, user, navigate, labels) || []));
   }
 
+  if (user.isMedecin && !user.isPlanificateur) {
+    items.push(...(menuItemDemandeurs(setSelectedKey, navigate, labels) || []));
+    items.push(...(menuItemBeneficiaires(setSelectedKey, navigate, user, labels) || []));
+  }
+
   if (user.isDemandeur) {
     items.push(
       ...(menuItemDemandeur(

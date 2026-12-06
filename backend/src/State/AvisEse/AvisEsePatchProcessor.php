@@ -28,6 +28,7 @@ readonly class AvisEsePatchProcessor implements ProcessorInterface
         private FichierRepository $fichierRepository,
         private AvisEseRepository $avisEseRepository,
         private MessageBusInterface $messageBus,
+        private \App\Service\DocumentDepositNotifier $documents,
     ) {}
 
     /**
@@ -41,6 +42,7 @@ readonly class AvisEsePatchProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AvisEse
     {
         $entity = $this->avisEseRepository->find($data->id);
+        $previousFileId = $entity->getFichier()?->getId();
         $entity->setCommentaire($data->commentaire);
         $entity->setLibelle($data->libelle);
         $entity->setDebut($data->debut);
@@ -51,6 +53,7 @@ readonly class AvisEsePatchProcessor implements ProcessorInterface
         });
 
         $this->avisEseRepository->save($entity, true);
+        $this->documents->avis($entity, $previousFileId);
 
         $this->messageBus->dispatch(new AvisEseModifieMessage($entity));
         //        $this->messageBus->dispatch(new RessourceModifieeMessage($data));

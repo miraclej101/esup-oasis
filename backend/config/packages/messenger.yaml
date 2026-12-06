@@ -18,6 +18,7 @@ framework:
 
     routing:
       # Route your messages to the transports
+      'App\Message\DocumentsMedecinDeposes': async
       'App\Message\CreationIntervenantMessage': async
       'App\Message\ErreurTechniqueMessage': async
       'App\Message\DecisionEditionDemandeeMessage': async

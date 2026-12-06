@@ -32,6 +32,10 @@ class QuestionDemande
     #[Groups([Demande::GROUP_OUT])]
     public bool $choixMultiple;
     #[Groups([Demande::GROUP_OUT])]
+    public bool $modifiableParMedecin = false;
+    #[Groups([Demande::GROUP_OUT])]
+    public bool $receptionAutomatiqueApresDepotMedecin = false;
+    #[Groups([Demande::GROUP_OUT])]
     public ?ReponseDemande $reponse;
 
     public ?string $tableOptions = null;

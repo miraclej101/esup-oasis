@@ -37,6 +37,7 @@ export function questionnaireFromDemande(
           typeReponse: question.typeReponse as string,
           obligatoire: question.obligatoire ?? false,
           choixMultiple: question.choixMultiple ?? false,
+          modifiableParMedecin: question.modifiableParMedecin ?? false,
           reponse: {
             optionChoisie: question.reponse?.optionsReponses?.map(
               (option) => option["@id"] as string,

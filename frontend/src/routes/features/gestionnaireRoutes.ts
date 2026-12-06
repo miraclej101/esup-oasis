@@ -33,7 +33,7 @@ export const GESTIONNAIRE_ROUTES: IRoute[] = [
   {
     path: "/beneficiaires/:id",
     element: lazy(() => import("@routes/gestionnaire/beneficiaires/Beneficiaire")),
-    roles: [RoleValues.ROLE_ADMIN, RoleValues.ROLE_GESTIONNAIRE],
+    roles: [RoleValues.ROLE_ADMIN, RoleValues.ROLE_GESTIONNAIRE, RoleValues.ROLE_MEDECIN],
   },
   {
     path: "/bilans",
@@ -44,12 +44,20 @@ export const GESTIONNAIRE_ROUTES: IRoute[] = [
   {
     path: "/demandes/:id",
     element: lazy(() => import("@routes/gestionnaire/demandeurs/Demande")),
-    roles: [RoleValues.ROLE_PLANIFICATEUR, RoleValues.ROLE_MEMBRE_COMMISSION],
+    roles: [
+      RoleValues.ROLE_PLANIFICATEUR,
+      RoleValues.ROLE_MEMBRE_COMMISSION,
+      RoleValues.ROLE_MEDECIN,
+    ],
   },
   {
     path: "/demandeurs/:id",
     element: lazy(() => import("@routes/gestionnaire/demandeurs/Demandeur")),
-    roles: [RoleValues.ROLE_PLANIFICATEUR, RoleValues.ROLE_MEMBRE_COMMISSION],
+    roles: [
+      RoleValues.ROLE_PLANIFICATEUR,
+      RoleValues.ROLE_MEMBRE_COMMISSION,
+      RoleValues.ROLE_MEDECIN,
+    ],
   },
   {
     path: "/demandes/:id/saisie",
@@ -59,12 +67,16 @@ export const GESTIONNAIRE_ROUTES: IRoute[] = [
   {
     path: "/demandeurs",
     element: lazy(() => import("@routes/gestionnaire/demandeurs/Demandeurs")),
-    roles: [RoleValues.ROLE_PLANIFICATEUR, RoleValues.ROLE_MEMBRE_COMMISSION],
+    roles: [
+      RoleValues.ROLE_PLANIFICATEUR,
+      RoleValues.ROLE_MEMBRE_COMMISSION,
+      RoleValues.ROLE_MEDECIN,
+    ],
   },
   {
     path: "/beneficiaires",
     element: lazy(() => import("@routes/gestionnaire/beneficiaires/Beneficiaires")),
-    roles: [RoleValues.ROLE_PLANIFICATEUR],
+    roles: [RoleValues.ROLE_PLANIFICATEUR, RoleValues.ROLE_MEDECIN],
   },
   {
     path: "/amenagements",
@@ -90,6 +102,11 @@ export const GESTIONNAIRE_ROUTES: IRoute[] = [
     path: "/dashboard",
     element: lazy(() => import("@routes/gestionnaire/dashboard/GestionnaireDashboard")),
     roles: [RoleValues.ROLE_PLANIFICATEUR],
+  },
+  {
+    path: "/dashboard",
+    element: lazy(() => import("@routes/gestionnaire/beneficiaires/Beneficiaires")),
+    roles: [RoleValues.ROLE_MEDECIN],
   },
   // --- Membres de commission ---
   {

@@ -8,7 +8,8 @@
  */
 
 import React from "react";
-import { Alert, Form, Spin } from "antd";
+import { Alert, ConfigProvider, Form, Spin } from "antd";
+import { useAuth } from "@/auth/AuthProvider";
 import { ExclamationOutlined } from "@ant-design/icons";
 import { QuestionFile } from "@controls/Questionnaire/Question/QuestionFile";
 import { QuestionDate } from "@controls/Questionnaire/Question/QuestionDate";
@@ -26,33 +27,7 @@ import { QuestionSubmit } from "@controls/Questionnaire/Question/QuestionSubmit"
 import { useApi } from "@context/api/ApiProvider";
 import { QuestionBlocage } from "@controls/Questionnaire/Question/QuestionBlocage";
 
-export function Question(props: {
-  question?: QuestionnaireQuestion;
-  questionId?: string;
-}): React.ReactElement {
-  const { data } = useApi().useGetItem({
-    path: "/questions/{id}",
-    url: props.questionId as string,
-    enabled: !!props.questionId,
-  });
-
-  const question = React.useMemo(() => {
-    if (props.question) return props.question;
-    if (data) {
-      return {
-        "@id": data["@id"] as string,
-        libelle: data.libelle as string,
-        aide: data.aide,
-        typeReponse: data.typeReponse as string,
-        obligatoire: data.obligatoire ?? false,
-        choixMultiple: data.choixMultiple ?? false,
-      } as QuestionnaireQuestion;
-    }
-    return undefined;
-  }, [props.question, data]);
-
-  if (!question) return <Spin />;
-
+function renderQuestion(question: QuestionnaireQuestion): React.ReactElement {
   switch (question.typeReponse) {
     case "text":
       return <QuestionText question={question} />;
@@ -95,4 +70,44 @@ export function Question(props: {
         </Form.Item>
       );
   }
+}
+
+export function Question(props: {
+  question?: QuestionnaireQuestion;
+  questionId?: string;
+}): React.ReactElement {
+  const { user } = useAuth();
+  const { data } = useApi().useGetItem({
+    path: "/questions/{id}",
+    url: props.questionId as string,
+    enabled: !!props.questionId,
+  });
+
+  const question = React.useMemo(() => {
+    if (props.question) return props.question;
+    if (data) {
+      return {
+        "@id": data["@id"] as string,
+        libelle: data.libelle as string,
+        aide: data.aide,
+        typeReponse: data.typeReponse as string,
+        obligatoire: data.obligatoire ?? false,
+        choixMultiple: data.choixMultiple ?? false,
+        modifiableParMedecin: data.modifiableParMedecin ?? false,
+      } as QuestionnaireQuestion;
+    }
+    return undefined;
+  }, [props.question, data]);
+
+  if (!question) return <Spin />;
+
+  return (
+    <ConfigProvider
+      componentDisabled={
+        user?.isMedecin && !user.isGestionnaire && !question.modifiableParMedecin ? true : undefined
+      }
+    >
+      {renderQuestion(question)}
+    </ConfigProvider>
+  );
 }

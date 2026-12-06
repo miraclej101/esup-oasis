@@ -330,7 +330,7 @@ readonly class MailService
      * @param TypeDemande $typeDemande
      * @return void
      */
-    public function envoyerConfirmationDemandeReceptionnee(Utilisateur $demandeur, TypeDemande $typeDemande): void
+    public function envoyerConfirmationDemandeReceptionnee(Utilisateur $demandeur, TypeDemande $typeDemande, array $pieces = []): void
     {
         $destinataire = new Address($demandeur->getEmail(), $this->nomAffichage($demandeur));
 
@@ -341,7 +341,16 @@ readonly class MailService
             ->subject($subject)
             ->to($destinataire)
             ->htmlTemplate('mail/confirmationDemandeReceptionnee.html.twig')
-            ->context(['typeDemande' => $typeDemande, ...$this->appEnvs()]);
+            ->context([
+                ...$this->appEnvs(),
+                'typeDemande' => $typeDemande,
+                'nomsFichiers' => array_column($pieces, 'name'),
+            ]);
+        $this->attacherDocumentsMedecin($email, $pieces);
+        if ($pieces !== []) {
+            $this->mailer->send($email);
+            return;
+        }
 
         try {
             $this->mailer->send($email);
@@ -351,6 +360,27 @@ readonly class MailService
             );
             $this->logger->error($e->getMessage());
             $this->logger->debug($e->getTraceAsString());
+        }
+    }
+
+    public function envoyerDocumentsMedecinDeposes(Utilisateur $etudiant, array $pieces, bool $estAvis): void
+    {
+        $service = getenv('REACT_APP_ESPACE_SANTE_ABV') ?: 'ESE';
+        $sujet = $estAvis ? "Votre avis $service en pièce jointe" : 'Nouveau document dans votre demande';
+        $email = new TemplatedEmail()
+            ->from($this->getEmailExpediteur())
+            ->to(new Address($etudiant->getEmail(), $this->nomAffichage($etudiant)))
+            ->subject('[' . $this->getNomApplication() . '] ' . $sujet)
+            ->htmlTemplate('mail/documentsMedecinDeposes.html.twig')
+            ->context(['sujet' => $sujet, ...$this->appEnvs()]);
+        $this->attacherDocumentsMedecin($email, $pieces);
+        $this->mailer->send($email);
+    }
+
+    private function attacherDocumentsMedecin(TemplatedEmail $email, array $pieces): void
+    {
+        foreach ($pieces as $piece) {
+            $email->attach($piece['content'], $piece['name'], $piece['mime']);
         }
     }
 

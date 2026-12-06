@@ -29,15 +29,20 @@ readonly class DemandeReceptionneeMessageHandler
         private DemandeManager $demandeManager,
         private ReponseRepository $reponseRepository,
         private QuestionRepository $questionRepository,
+        private \App\Service\DocumentDepositNotifier $documents,
     ) {}
 
     public function __invoke(DemandeReceptionneeMessage $message): void
     {
         //Envoi d'un mail "bien reçu, on vous tient au jus"
-        $this->mailService->envoyerConfirmationDemandeReceptionnee(
-            $message->getDemandeur(),
-            $message->getTypeDemande(),
-        );
+        if (($depot = $message->getDepotMedecin()) !== null) {
+            $this->documents->queue($depot);
+        } else {
+            $this->mailService->envoyerConfirmationDemandeReceptionnee(
+                $message->getDemandeur(),
+                $message->getTypeDemande(),
+            );
+        }
 
         //Si numéro PSQS, on attribue automatiquement le profil sportif HN
         $demande = $message->getDemande();

@@ -207,7 +207,7 @@ export default function BeneficiaireTable() {
   const count = dataBeneficiaires?.totalItems;
 
   const onClick = (record: IBeneficiaire) => {
-    if (isGestionnaire) {
+    if (isGestionnaire || auth.user?.isMedecin) {
       navigate(`/beneficiaires/${record.uid}`);
     } else {
       setDrawerUtilisateur({

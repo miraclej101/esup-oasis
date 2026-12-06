@@ -26,6 +26,11 @@ abstract class AbstractEtatDemandeMessage
         private readonly DemandeManager $demandeManager,
     ) {}
 
+    public function getDepotMedecin(): ?DocumentsMedecinDeposes
+    {
+        return $this->message->getDepotMedecin();
+    }
+
     public function getDemande(): Demande
     {
         if (null === $this->demande) {
