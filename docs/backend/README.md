@@ -5,6 +5,10 @@ Application backend :
 * API REST
 * Traitements différés
 
+## Guides fonctionnels
+
+* [Rôle médecin, avis ESE et messagerie](medecin-messagerie.md)
+
 ## Composants techniques
 
 Développé en PHP 8.5, avec les frameworks Symfony 8 (https://symfony.com/)
