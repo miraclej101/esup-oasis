@@ -71,7 +71,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new GetCollection(
             uriTemplate: self::BENEFICIAIRE_COLLECTION_URI,
-            security: "is_granted('" . \App\Entity\Utilisateur::ROLE_PLANIFICATEUR . "')",
+            security: "is_granted('ROLE_PLANIFICATEUR') or is_granted('ROLE_MEDECIN')",
             name: self::BENEFICIAIRE_COLLECTION_URI,
             provider: BeneficiaireProvider::class,
             map: false,
@@ -185,6 +185,7 @@ final class Utilisateur
     public const array TOUS_ROLES = [
         \App\Entity\Utilisateur::ROLE_ADMIN,
         \App\Entity\Utilisateur::ROLE_GESTIONNAIRE,
+        \App\Entity\Utilisateur::ROLE_MEDECIN,
         \App\Entity\Utilisateur::ROLE_RENFORT,
         \App\Entity\Utilisateur::ROLE_USER,
         \App\Entity\Utilisateur::ROLE_BENEFICIAIRE,
@@ -441,7 +442,7 @@ final class Utilisateur
      */
     #[Groups([self::GROUP_OUT, self::GROUP_IN])]
     #[Assert\All([new Assert\Type(BeneficiaireProfil::class)])]
-    #[ApiProperty(security: "is_granted('ROLE_GESTIONNAIRE')")]
+    #[ApiProperty(security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN')")]
     public array $profils {
         get {
             $prop = new ReflectionProperty(self::class, 'profils');
@@ -456,7 +457,7 @@ final class Utilisateur
     }
 
     #[Groups([self::GROUP_OUT, self::AMENAGEMENTS_UTILISATEURS_OUT, Amenagement::GROUP_OUT])]
-    #[ApiProperty(security: "is_granted('ROLE_GESTIONNAIRE')")]
+    #[ApiProperty(security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN')")]
     public string $etatAvisEse {
         get {
             $prop = new ReflectionProperty(self::class, 'etatAvisEse');

@@ -58,9 +58,24 @@ class AvisEse
     #[Map(if: false)]
     private ?Utilisateur $utilisateur = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    #[Map(if: false)]
+    private ?Utilisateur $auteur = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     #[Map(if: false)]
     private ?string $libelle = null;
+
+    public function getAuteur(): ?Utilisateur
+    {
+        return $this->auteur;
+    }
+
+    public function setAuteur(?Utilisateur $auteur): void
+    {
+        $this->auteur = $auteur;
+    }
 
     public function getId(): ?int
     {

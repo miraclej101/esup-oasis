@@ -37,6 +37,7 @@ class Utilisateur implements UserInterface
     public const string ROLE_USER = 'ROLE_USER';
     public const string ROLE_BENEFICIAIRE = 'ROLE_BENEFICIAIRE';
     public const string ROLE_INTERVENANT = 'ROLE_INTERVENANT';
+    public const string ROLE_MEDECIN = 'ROLE_MEDECIN';
     public const string ROLE_GESTIONNAIRE = 'ROLE_GESTIONNAIRE';
     public const string ROLE_RENFORT = 'ROLE_RENFORT';
     public const string ROLE_RENFORT_DEMANDES = self::ROLE_RENFORT;
@@ -247,6 +248,9 @@ class Utilisateur implements UserInterface
     #[Map(if: false)]
     private ?bool $gestionnaire = false;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $medecin = false;
+
     public function __construct()
     {
         $this->beneficiaires = new ArrayCollection();
@@ -362,6 +366,10 @@ class Utilisateur implements UserInterface
                 $roles[] = self::ROLE_GESTIONNAIRE;
             }
         }
+        if ($this->medecin) {
+            $roles[] = self::ROLE_MEDECIN;
+        }
+
         return array_values(array_unique($roles));
     }
 
@@ -714,6 +722,18 @@ class Utilisateur implements UserInterface
     public function setDestinataireTechnique(bool $destinataireTechnique): static
     {
         $this->destinataireTechnique = $destinataireTechnique;
+
+        return $this;
+    }
+
+    public function isMedecin(): bool
+    {
+        return $this->medecin;
+    }
+
+    public function setMedecin(bool $medecin): static
+    {
+        $this->medecin = $medecin;
 
         return $this;
     }

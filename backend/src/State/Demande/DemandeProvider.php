@@ -124,7 +124,8 @@ class DemandeProvider implements ResetInterface, ProviderInterface
             ],
         ];
 
-        if ($this->security->isGranted(\App\Entity\Utilisateur::ROLE_GESTIONNAIRE)) {
+        if ($this->security->isGranted(\App\Entity\Utilisateur::ROLE_GESTIONNAIRE)
+            || $this->security->isGranted(\App\Entity\Utilisateur::ROLE_MEDECIN)) {
             return $context;
         }
 
@@ -316,6 +317,8 @@ class DemandeProvider implements ResetInterface, ProviderInterface
         $question->typeReponse = $questionEntity->getTypeReponse();
         $question->obligatoire = $questionEntity->isObligatoire();
         $question->choixMultiple = $questionEntity->isChoixMultiple();
+        $question->modifiableParMedecin = $questionEntity->isModifiableParMedecin();
+        $question->receptionAutomatiqueApresDepotMedecin = $questionEntity->isReceptionAutomatiqueApresDepotMedecin();
         $question->tableOptions = $questionEntity->getTableOptions();
         return $question;
     }

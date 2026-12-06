@@ -21,7 +21,7 @@ trait VoirDemandeTrait
     protected function peutVoirDemande(TokenInterface $token, Demande $demande): bool
     {
         //les gestionnaires et admins peuvent tout faire
-        if (in_array(Utilisateur::ROLE_GESTIONNAIRE, $token->getRoleNames())) {
+        if (array_intersect([Utilisateur::ROLE_GESTIONNAIRE, Utilisateur::ROLE_MEDECIN], $token->getRoleNames()) !== []) {
             return true;
         }
 

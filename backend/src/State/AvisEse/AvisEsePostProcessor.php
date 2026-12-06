@@ -15,10 +15,14 @@ namespace App\State\AvisEse;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\AvisEse;
+use App\Entity\Utilisateur;
+use Symfony\Bundle\SecurityBundle\Security;
 use App\Message\AvisEseModifieMessage;
 use App\Message\RessourceCollectionModifieeMessage;
 use App\Repository\AvisEseRepository;
 use App\Repository\FichierRepository;
+use App\Repository\UtilisateurRepository;
+use App\Security\AvisEseDossierAccess;
 use App\Service\ErreurLdapException;
 use App\State\Utilisateur\UtilisateurManager;
 use Symfony\Component\Messenger\Exception\ExceptionInterface;
@@ -31,6 +35,9 @@ readonly class AvisEsePostProcessor implements ProcessorInterface
         private AvisEseRepository $avisEseRepository,
         private UtilisateurManager $utilisateurManager,
         private MessageBusInterface $messageBus,
+        private Security $security,
+        private UtilisateurRepository $utilisateurs,
+        private AvisEseDossierAccess $acces,
     ) {}
 
     /**
@@ -53,8 +60,13 @@ readonly class AvisEsePostProcessor implements ProcessorInterface
             null => null,
             default => $this->fichierRepository->find($data->fichier->id),
         });
-        $entity->setUtilisateur($this->utilisateurManager->parUid($uriVariables['uid']));
+        $utilisateur = $this->utilisateurs->findOneBy(['uid' => $uriVariables['uid']]);
+        $this->acces->assertAllowed($utilisateur);
+        $utilisateur ??= $this->utilisateurManager->parUid($uriVariables['uid']);
+        $entity->setUtilisateur($utilisateur);
 
+        $auteur = $this->security->getUser();
+        $entity->setAuteur($auteur instanceof Utilisateur ? $auteur : null);
         $this->avisEseRepository->save($entity, true);
 
         $this->messageBus->dispatch(new AvisEseModifieMessage($entity));

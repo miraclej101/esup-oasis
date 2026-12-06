@@ -67,6 +67,11 @@ class VoirFichierVoter extends Voter
             return true;
         }
 
+        if ($this->security->isGranted(Utilisateur::ROLE_MEDECIN)
+            && ($subject->getAvisEse() !== null || !$subject->getReponses()->isEmpty())) {
+            return true;
+        }
+
         if ($this->security->isGranted(Utilisateur::ROLE_MEMBRE_COMMISSION) && $subject->getReponses()->count() > 0) {
             // On va voir si c'est lié à une réponse pour une demande
             // qui est gérée par une des commissions de l'utilisateur

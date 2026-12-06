@@ -213,6 +213,7 @@ readonly class UtilisateurManager
          */
         $entity->setAdmin(in_array(Utilisateur::ROLE_ADMIN, $data->roles));
         $entity->setGestionnaire(in_array(Utilisateur::ROLE_GESTIONNAIRE, $data->roles));
+        $entity->setMedecin(in_array(Utilisateur::ROLE_MEDECIN, $data->roles, true));
 
         /**
          * Renfort : si ROLE_RENFORT, on ajoute le type événement !

@@ -40,7 +40,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriVariables: [
                 'uid' => new Link(fromProperty: 'uid', toProperty: 'utilisateur', fromClass: Utilisateur::class),
             ],
-            security: "is_granted('" . \App\Entity\Utilisateur::ROLE_GESTIONNAIRE . "')",
+            security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN')",
             map: false,
         ),
         new Post(
@@ -48,7 +48,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriVariables: [
                 'uid' => new Link(fromProperty: 'uid', toProperty: 'utilisateur', fromClass: Utilisateur::class),
             ],
-            security: "is_granted('" . \App\Entity\Utilisateur::ROLE_GESTIONNAIRE . "')",
+            security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN')",
             read: false,
             processor: AvisEsePostProcessor::class,
             map: false,
@@ -59,7 +59,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 'uid' => new Link(fromProperty: 'uid', toProperty: 'utilisateur', fromClass: Utilisateur::class),
                 'id',
             ],
-            security: "is_granted('" . \App\Entity\Utilisateur::ROLE_GESTIONNAIRE . "')",
+            security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN')",
             map: false,
         ),
         new Patch(
@@ -68,7 +68,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 'uid' => new Link(fromProperty: 'uid', toProperty: 'utilisateur', fromClass: Utilisateur::class),
                 'id',
             ],
-            security: "is_granted('" . \App\Entity\Utilisateur::ROLE_GESTIONNAIRE . "')",
+            security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN')",
             read: true,
             processor: AvisEsePatchProcessor::class,
         ),
@@ -78,7 +78,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 'uid' => new Link(fromProperty: 'uid', toProperty: 'utilisateur', fromClass: Utilisateur::class),
                 'id',
             ],
-            security: "is_granted('" . \App\Entity\Utilisateur::ROLE_GESTIONNAIRE . "')",
+            security: "is_granted('ROLE_GESTIONNAIRE')",
             read: true,
             validationContext: ['groups' => [DecisionNonVerrouilleeConstraint::GROUPE_SUPPRESSION]],
             validate: true,
@@ -105,6 +105,16 @@ class AvisEse
                 $this->utilisateur = new Utilisateur($this->entity->getUtilisateur());
             }
             return $this->utilisateur ?? null;
+        }
+    }
+
+    #[Groups([self::GROUP_OUT])]
+    #[ApiProperty(readableLink: false)]
+    public ?Utilisateur $auteur {
+        get {
+            $auteur = $this->entity?->getAuteur();
+
+            return $auteur === null ? null : new Utilisateur($auteur);
         }
     }
 

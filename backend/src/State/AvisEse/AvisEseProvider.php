@@ -14,9 +14,12 @@ namespace App\State\AvisEse;
 
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\State\Pagination\PaginatorInterface;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\AvisEse;
+use App\Repository\UtilisateurRepository;
+use App\Security\AvisEseDossierAccess;
 use App\State\MappedCollectionPaginator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -27,10 +30,13 @@ readonly class AvisEseProvider implements ProviderInterface
         private ProviderInterface $itemProvider,
         #[Autowire(service: 'api_platform.doctrine.orm.state.collection_provider')]
         private ProviderInterface $collectionProvider,
+        private UtilisateurRepository $utilisateurs,
+        private AvisEseDossierAccess $acces,
     ) {}
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
+        $this->acces->assertAllowed($this->utilisateurs->findOneBy(['uid' => $uriVariables['uid']]));
         if ($operation instanceof GetCollection) {
             $results = $this->collectionProvider->provide($operation, $uriVariables, $context);
             assert($results instanceof PaginatorInterface);
@@ -38,6 +44,9 @@ readonly class AvisEseProvider implements ProviderInterface
         }
 
         $entity = $this->itemProvider->provide($operation, $uriVariables, $context);
+        if ($entity !== null && $operation instanceof Patch) {
+            $this->acces->assertCanEdit($entity);
+        }
         return match ($entity) {
             null => null,
             default => new AvisEse($entity),

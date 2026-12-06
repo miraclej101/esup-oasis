@@ -46,6 +46,11 @@ class VoirUtilisateurVoter extends Voter
             return true;
         }
 
+        if ($this->security->isGranted(\App\Entity\Utilisateur::ROLE_MEDECIN)
+            && array_intersect($subject->roles, [\App\Entity\Utilisateur::ROLE_BENEFICIAIRE, \App\Entity\Utilisateur::ROLE_DEMANDEUR]) !== []) {
+            return true;
+        }
+
         // les planificateurs voient tout le monde
         if ($this->security->isGranted(\App\Entity\Utilisateur::ROLE_PLANIFICATEUR)) {
             return true;
