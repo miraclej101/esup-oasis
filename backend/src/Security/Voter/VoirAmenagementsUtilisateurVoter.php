@@ -36,7 +36,7 @@ class VoirAmenagementsUtilisateurVoter extends Voter
         TokenInterface $token,
         ?Vote $vote = null,
     ): bool {
-        if (in_array(Utilisateur::ROLE_PLANIFICATEUR, $token->getRoleNames())) {
+        if (array_intersect([Utilisateur::ROLE_PLANIFICATEUR, Utilisateur::ROLE_MEDECIN], $token->getRoleNames()) !== []) {
             return true;
         }
 

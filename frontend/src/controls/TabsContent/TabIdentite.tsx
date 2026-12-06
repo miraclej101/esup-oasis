@@ -90,12 +90,13 @@ export function TabIdentite(props: {
           <InfosComplementairesSection utilisateur={utilisateur} isFetching={isFetching} />
         </Col>
         <Col xs={24} xl={12}>
-          {user?.isGestionnaire && (
+          {(user?.isGestionnaire || user?.isMedecin) && (
             <SuiviSection
               utilisateur={utilisateur}
               isFetching={isFetching}
               mutateUtilisateur={mutateUtilisateur.mutate}
               form={form}
+              readOnly={!user.isGestionnaire}
             />
           )}
         </Col>

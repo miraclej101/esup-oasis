@@ -164,6 +164,43 @@ class DecisionObservationsTest extends ApiTestCaseCustom
         $this->assertNull($this->decision()->getObservations());
     }
 
+    public function testMedecinCannotEditBeneficiaryDecisionWithoutGestionnaireRole(): void
+    {
+        $client = $this->createClientWithCredentials('intervenant');
+        $client->disableReboot();
+        $manager = static::getContainer()->get('doctrine')->getManager();
+        $users = $manager->getRepository(Utilisateur::class);
+        $medecin = $users->findOneBy(['uid' => 'intervenant']);
+        $roles = $medecin->getRolesStockes();
+        $wasMedecin = $medecin->isMedecin();
+
+        try {
+            $medecin->setMedecin(true)->setRoles([Utilisateur::ROLE_USER, Utilisateur::ROLE_MEDECIN]);
+            $manager->flush();
+
+            $response = $client->request('GET', '/utilisateurs/beneficiaire-decision');
+            self::assertResponseIsSuccessful();
+            self::assertNull($response->toArray()['decisionAmenagementAnneeEnCours'] ?? null);
+
+            $client->request('GET', self::DECISION);
+            self::assertResponseStatusCodeSame(403);
+
+            $client->request('PATCH', self::DECISION, [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['observations' => 'Modification médecin', 'dateAvisMedecin' => '2025-06-15'],
+            ]);
+            self::assertResponseStatusCodeSame(403);
+            $decision = $this->decision();
+            self::assertNull($decision->getObservations());
+            self::assertNull($decision->getDateAvisMedecin());
+        } finally {
+            $manager = static::getContainer()->get('doctrine')->getManager();
+            $manager->getRepository(Utilisateur::class)->findOneBy(['uid' => 'intervenant'])
+                ->setMedecin($wasMedecin)->setRoles($roles);
+            $manager->flush();
+        }
+    }
+
     public function testBeneficiaireCannotSaveObservations(): void
     {
         $client = $this->createClientWithCredentials('beneficiaire-decision');

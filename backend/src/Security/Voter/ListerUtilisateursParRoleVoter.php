@@ -42,6 +42,11 @@ class ListerUtilisateursParRoleVoter extends Voter
             return false;
         }
 
-        return $this->security->isGranted(\App\Entity\Utilisateur::ROLE_PLANIFICATEUR);
+        if ($this->security->isGranted(\App\Entity\Utilisateur::ROLE_PLANIFICATEUR)) {
+            return true;
+        }
+
+        return $subject->attributes->get('roleId') === \App\Entity\Utilisateur::ROLE_DEMANDEUR
+            && $this->security->isGranted(\App\Entity\Utilisateur::ROLE_MEDECIN);
     }
 }

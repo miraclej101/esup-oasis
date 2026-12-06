@@ -45,7 +45,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     normalizationContext: ['groups' => [self::GROUP_OUT]],
     denormalizationContext: ['groups' => [self::GROUP_IN]],
     openapi: new Operation(tags: ['Referentiel']),
-    security: 'is_granted("' . BeneficiaireProfil::VOIR_PROFILS . '")',
+    security: 'is_granted("' . BeneficiaireProfil::VOIR_PROFILS . '") or is_granted("ROLE_MEDECIN")',
     stateOptions: new Options(entityClass: \App\Entity\TypologieHandicap::class),
 )]
 #[ApiFilter(CaseInsensitiveOrderFilter::class, properties: ['libelle'])]

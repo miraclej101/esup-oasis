@@ -30,6 +30,7 @@ interface SuiviSectionProps {
   isFetching: boolean;
   mutateUtilisateur: (params: { data: Partial<IUtilisateur>; "@id": string }) => void;
   form: FormInstance;
+  readOnly?: boolean;
 }
 
 export const SuiviSection: React.FC<SuiviSectionProps> = ({
@@ -37,6 +38,7 @@ export const SuiviSection: React.FC<SuiviSectionProps> = ({
   isFetching,
   mutateUtilisateur,
   form,
+  readOnly = false,
 }) => {
   const { message } = App.useApp();
   const { token } = theme.useToken();
@@ -48,7 +50,7 @@ export const SuiviSection: React.FC<SuiviSectionProps> = ({
         <Skeleton active paragraph />
       ) : (
         <Descriptions bordered column={1} style={{ overflowX: "auto" }}>
-          {utilisateur.roles?.includes(RoleValues.ROLE_BENEFICIAIRE) && (
+          {!readOnly && utilisateur.roles?.includes(RoleValues.ROLE_BENEFICIAIRE) && (
             <Descriptions.Item
               label={
                 <Flex className="w-100" justify="space-between">
@@ -105,7 +107,7 @@ export const SuiviSection: React.FC<SuiviSectionProps> = ({
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Aucun profil actuellement" />
             )}
             <Form form={form} initialValues={utilisateur}>
-              <TabProfils utilisateur={utilisateur} />
+              <TabProfils utilisateur={utilisateur} readOnly={readOnly} />
             </Form>
           </Descriptions.Item>
         </Descriptions>

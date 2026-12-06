@@ -8,6 +8,7 @@
  */
 
 import { useApi } from "@context/api/ApiProvider";
+import { useAuth } from "@/auth/AuthProvider";
 import { App, Button, Flex, List, Space, Typography } from "antd";
 import React from "react";
 import { IDocumentBeneficiaire, QK_BENEFICIAIRES_PIECES_JOINTES } from "@api";
@@ -20,7 +21,7 @@ import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 
 function DocumentList(props: {
   documents: IDocumentBeneficiaire[];
-  setEditedItem?: (item: IDocumentBeneficiaire) => void;
+  canEdit: boolean;
   utilisateurId: string;
 }) {
   const { message } = App.useApp();
@@ -54,11 +55,11 @@ function DocumentList(props: {
                   </Space>
                   <Fichier
                     fichierId={document.fichier as string}
-                    onRemove={() => {
-                      mutationDelete.mutate({
-                        "@id": document["@id"] as string,
-                      });
-                    }}
+                    onRemove={
+                      props.canEdit
+                        ? () => mutationDelete.mutate({ "@id": document["@id"] as string })
+                        : undefined
+                    }
                   />
                 </Space>
               }
@@ -71,6 +72,8 @@ function DocumentList(props: {
 }
 
 export function TabDocuments(props: { utilisateurId: string }) {
+  const { user } = useAuth();
+  const canEdit = !user?.isMedecin || user.isGestionnaire;
   const [editedItem, setEditedItem] = React.useState<IDocumentBeneficiaire>();
   const screens = useBreakpoint();
 
@@ -99,17 +102,23 @@ export function TabDocuments(props: { utilisateurId: string }) {
               setEditedItem={setEditedItem}
             />
           )}
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setEditedItem({} as IDocumentBeneficiaire)}
-          >
-            Ajouter un document
-          </Button>
+          {canEdit && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setEditedItem({} as IDocumentBeneficiaire)}
+            >
+              Ajouter un document
+            </Button>
+          )}
         </div>
       </Flex>
 
-      <DocumentList documents={documents?.items || []} utilisateurId={props.utilisateurId} />
+      <DocumentList
+        documents={documents?.items || []}
+        utilisateurId={props.utilisateurId}
+        canEdit={canEdit}
+      />
     </>
   );
 }

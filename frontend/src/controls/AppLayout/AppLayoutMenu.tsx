@@ -65,7 +65,7 @@ export default function AppLayoutMenu(): ReactElement {
     }
 
     // Recherche
-    if (auth.user?.isPlanificateur) {
+    if (auth.user?.isPlanificateur || auth.user?.isMedecin) {
       items.push(
         ...(menuItemRecherche(
           setDrawerUtilisateur,

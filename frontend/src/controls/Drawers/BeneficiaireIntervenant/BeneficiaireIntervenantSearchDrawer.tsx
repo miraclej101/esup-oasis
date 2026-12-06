@@ -40,10 +40,13 @@ export default function BeneficiaireIntervenantSearchDrawer({
   onSelect,
   className,
   style,
+  utilisateur,
 }: IBeneficiaireIntervenantSearchProps): ReactElement {
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
   const [recherche, setRecherche] = useState("");
+  const rechercherIntervenants = !utilisateur.isMedecin;
+  const rechercherDemandeurs = env.REACT_APP_GERER_DEMANDES;
   const { data: beneficiaires, isFetching: isFetchingBeneficiaire } = useApi().useGetCollection({
     path: "/beneficiaires",
     query: {
@@ -56,7 +59,7 @@ export default function BeneficiaireIntervenantSearchDrawer({
     query: {
       recherche,
     },
-    enabled: recherche.length > 1,
+    enabled: recherche.length > 1 && rechercherIntervenants,
   });
   const { data: demandeurs, isFetching: isFetchingDemandeurs } = useApi().useGetCollection({
     path: "/roles/{roleId}/utilisateurs",
@@ -66,14 +69,19 @@ export default function BeneficiaireIntervenantSearchDrawer({
     parameters: {
       roleId: `/roles/${RoleValues.ROLE_DEMANDEUR}`,
     },
-    enabled: recherche.length > 1 && env.REACT_APP_GERER_DEMANDES,
+    enabled: recherche.length > 1 && rechercherDemandeurs,
   });
+
+  const isSearching =
+    isFetchingBeneficiaire ||
+    (rechercherIntervenants && isFetchingIntervenant) ||
+    (rechercherDemandeurs && isFetchingDemandeurs);
 
   const options = useMemo(() => {
     const result = [];
 
     // Loading state
-    if (isFetchingBeneficiaire && isFetchingIntervenant) {
+    if (isSearching) {
       result.push({
         key: "loading",
         value: "loading",
@@ -102,7 +110,7 @@ export default function BeneficiaireIntervenantSearchDrawer({
     }
 
     // Intervenants group
-    if (value === recherche && (intervenants?.items.length || 0) > 0) {
+    if (rechercherIntervenants && value === recherche && (intervenants?.items.length || 0) > 0) {
       result.push({
         label: "Intervenants",
         key: "intervenants",
@@ -121,7 +129,7 @@ export default function BeneficiaireIntervenantSearchDrawer({
     }
 
     // Demandeurs group
-    if (value === recherche && (demandeurs?.items.length || 0) > 0) {
+    if (rechercherDemandeurs && value === recherche && (demandeurs?.items.length || 0) > 0) {
       result.push({
         label: "Demandeurs",
         key: "demandeurs",
@@ -142,12 +150,11 @@ export default function BeneficiaireIntervenantSearchDrawer({
     // No results
     if (
       value === recherche &&
-      intervenants &&
-      (intervenants.items.length || 0) === 0 &&
-      demandeurs &&
-      (demandeurs.items.length || 0) === 0 &&
-      beneficiaires &&
-      (beneficiaires.items.length || 0) === 0
+      recherche.length > 1 &&
+      !isSearching &&
+      !beneficiaires?.items.length &&
+      (!rechercherIntervenants || !intervenants?.items.length) &&
+      (!rechercherDemandeurs || !demandeurs?.items.length)
     ) {
       result.push({
         key: "empty",
@@ -178,8 +185,9 @@ export default function BeneficiaireIntervenantSearchDrawer({
     beneficiaires,
     intervenants,
     demandeurs,
-    isFetchingBeneficiaire,
-    isFetchingIntervenant,
+    isSearching,
+    rechercherIntervenants,
+    rechercherDemandeurs,
   ]);
 
   return (
@@ -202,7 +210,7 @@ export default function BeneficiaireIntervenantSearchDrawer({
       }
       placeholder="Rechercher..."
       className={className}
-      loading={isFetchingBeneficiaire || isFetchingIntervenant || isFetchingDemandeurs}
+      loading={isSearching}
       notFoundContent={null}
       listHeight={400}
       style={style}

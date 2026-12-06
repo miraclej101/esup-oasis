@@ -18,6 +18,12 @@ Dans **Administration → Référentiels → Utilisateurs**, un administrateur p
 
 L'application enregistre l'auteur à la création d'un avis. Lorsqu'un avis existant est sans auteur, les gestionnaires et administrateurs assurent sa gestion et le champ auteur reste vide. Un médecin autorisé à accéder au dossier peut consulter cet avis et créer un nouvel avis à son nom. Les contrôles existants, notamment les verrouillages liés à une décision, continuent de s'appliquer.
 
+## Consulter les dossiers
+
+Un médecin sans droits de gestionnaire peut consulter l'identité, les profils, les aménagements, les documents et les demandes du bénéficiaire, ainsi que l'historique des demandes. La synthèse des aménagements de la décision est accessible. L'édition et le téléchargement de la décision restent soumis aux droits de gestionnaire. L'onglet **Synthèses d'entretiens** est réservé aux utilisateurs qui disposent des droits nécessaires.
+
+La recherche du menu principal permet aux médecins de retrouver les demandeurs et les bénéficiaires et d'ouvrir leur dossier. Les résultats de recherche des médecins excluent les intervenants.
+
 ## Configurer une question de demande
 
 Les deux réglages suivants sont désactivés par défaut pour chaque question.

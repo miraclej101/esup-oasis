@@ -12,6 +12,7 @@ import { Button, Empty, Flex, List, Space, Tooltip } from "antd";
 import React, { ReactElement, useState } from "react";
 import { IDemande, IUtilisateur } from "@api";
 import { useApi } from "@context/api/ApiProvider";
+import { useAuth } from "@/auth/AuthProvider";
 import { TypeDemandeItem } from "@controls/Items/TypeDemandeItem";
 import { EtatDemandeAvatar } from "@controls/Avatars/EtatDemandeAvatar";
 import dayjs from "dayjs";
@@ -89,6 +90,8 @@ function TabDemandesItem({ demande }: ITabDemandesItemProps): ReactElement {
  * @returns {ReactElement} The rendered component.
  */
 export function TabDemandes({ utilisateur, title }: ITabDemandesProps): ReactElement {
+  const { user } = useAuth();
+  const canAdd = !user?.isMedecin || user.isGestionnaire;
   const [nouvelleDemande, setNouvelleDemande] = useState<boolean>(false);
   const { data: demandes, isFetching: fetchingDemandes } = useApi().useGetFullCollection({
     path: "/demandes",
@@ -103,7 +106,7 @@ export function TabDemandes({ utilisateur, title }: ITabDemandesProps): ReactEle
     <>
       <Flex justify="space-between" align="center" className="mb-2" wrap>
         {title}
-        <>
+        {canAdd && (
           <Button
             icon={<PlusOutlined aria-hidden />}
             type="primary"
@@ -111,13 +114,15 @@ export function TabDemandes({ utilisateur, title }: ITabDemandesProps): ReactEle
           >
             Nouvelle demande
           </Button>
-        </>
+        )}
       </Flex>
-      <NouvelleDemandeModaleGestionnaire
-        open={nouvelleDemande}
-        setOpen={setNouvelleDemande}
-        demandeurId={utilisateur["@id"]}
-      />
+      {canAdd && (
+        <NouvelleDemandeModaleGestionnaire
+          open={nouvelleDemande}
+          setOpen={setNouvelleDemande}
+          demandeurId={utilisateur["@id"]}
+        />
+      )}
       {!demandes || demandes?.items?.length === 0 ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Aucune demande" />
       ) : (

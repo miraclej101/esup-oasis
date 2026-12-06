@@ -18,6 +18,7 @@ import { IUtilisateur, QK_BENEFICIAIRES, QK_STATISTIQUES_EVENEMENTS } from "@api
 interface ITabProfilsProps {
   utilisateur: IUtilisateur;
   title?: React.ReactElement;
+  readOnly?: boolean;
 }
 
 /**
@@ -28,7 +29,11 @@ interface ITabProfilsProps {
  * @param title
  * @returns The rendered component.
  */
-export function TabProfils({ utilisateur, title }: ITabProfilsProps): ReactElement {
+export function TabProfils({
+  utilisateur,
+  title,
+  readOnly = false,
+}: ITabProfilsProps): ReactElement {
   const { token } = theme.useToken();
   const mutationDeleteProfil = useApi().useDelete({
     path: "/utilisateurs/{uid}/profils/{id}",
@@ -60,8 +65,9 @@ export function TabProfils({ utilisateur, title }: ITabProfilsProps): ReactEleme
                   >
                     <BeneficiaireProfilCardItem
                       utilisateur={utilisateur}
+                      editable={!readOnly}
                       extra={
-                        fields.length > 1 ? (
+                        !readOnly && fields.length > 1 ? (
                           <Popconfirm
                             title="Supprimer le profil ?"
                             okText="Oui"
@@ -89,18 +95,19 @@ export function TabProfils({ utilisateur, title }: ITabProfilsProps): ReactEleme
                 </Form.Item>
               ))}
             </Flex>
-            <Form.Item style={{ marginBottom: 0, marginTop: token.marginSM }}>
-              <Button
-                type="primary"
-                onClick={() => add()}
-                icon={<PlusOutlined />}
-                className="w-100"
-              >
-                Ajouter un profil
-              </Button>
-
-              <Form.ErrorList errors={errors} />
-            </Form.Item>
+            {!readOnly && (
+              <Form.Item style={{ marginBottom: 0, marginTop: token.marginSM }}>
+                <Button
+                  type="primary"
+                  onClick={() => add()}
+                  icon={<PlusOutlined />}
+                  className="w-100"
+                >
+                  Ajouter un profil
+                </Button>
+                <Form.ErrorList errors={errors} />
+              </Form.Item>
+            )}
           </>
         )}
       </Form.List>

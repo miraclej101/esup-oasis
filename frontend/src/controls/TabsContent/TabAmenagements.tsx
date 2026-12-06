@@ -14,6 +14,7 @@ import { IAmenagement, PREFETCH_CATEGORIES_AMENAGEMENTS, PREFETCH_TYPES_AMENAGEM
 import { CardAmenagement } from "@controls/Card/CardAmenagement";
 import { Avatar, Empty, Flex, Row, Typography } from "antd";
 import { useApi } from "@context/api/ApiProvider";
+import { useAuth } from "@/auth/AuthProvider";
 import { ModalAmenagement } from "@controls/Modals/ModalAmenagement";
 import useBreakpoint from "antd/es/grid/hooks/useBreakpoint";
 import { ButtonAddAmenagement } from "@controls/TabsContent/ButtonAddAmenagement";
@@ -23,6 +24,8 @@ export function TabAmenagements(props: {
   utilisateurId: string;
   domaineAmenagement: DomaineAmenagementInfos;
 }) {
+  const { user } = useAuth();
+  const canEdit = !user?.isMedecin || user.isGestionnaire;
   const screens = useBreakpoint();
   const [editedAmenagement, setEditedAmenagement] = React.useState<IAmenagement>();
   const verrou = useVerrouSignature(props.utilisateurId);
@@ -59,10 +62,12 @@ export function TabAmenagements(props: {
           {props.domaineAmenagement.libelleLongPluriel}
         </Typography.Title>
         <div className={`text-right${!screens.lg ? " mt-2" : ""}`}>
-          <ButtonAddAmenagement
-            utilisateurId={props.utilisateurId}
-            domaineAmenagement={props.domaineAmenagement}
-          />
+          {canEdit && (
+            <ButtonAddAmenagement
+              utilisateurId={props.utilisateurId}
+              domaineAmenagement={props.domaineAmenagement}
+            />
+          )}
         </div>
       </Flex>
 
@@ -91,7 +96,7 @@ export function TabAmenagements(props: {
                         categorie={c.libelle!}
                         amenagement={a}
                         type={ta}
-                        onClickEdit={setEditedAmenagement}
+                        onClickEdit={canEdit ? setEditedAmenagement : undefined}
                         verrou={ta.decision ? verrou : undefined}
                       ></CardAmenagement>
                     ))}

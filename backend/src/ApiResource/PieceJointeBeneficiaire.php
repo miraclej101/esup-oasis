@@ -34,12 +34,12 @@ use Symfony\Component\Serializer\Attribute\Ignore;
         new GetCollection(
             uriTemplate: self::COLLECTION_URI,
             uriVariables: ['uid'],
-            security: "is_granted('ROLE_GESTIONNAIRE') or request.attributes.get('uid') == user.getUid()",
+            security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN') or request.attributes.get('uid') == user.getUid()",
         ),
         new Get(
             uriTemplate: self::ITEM_URI,
             uriVariables: ['uid', 'id'],
-            security: "is_granted('ROLE_GESTIONNAIRE') or object.uid == user.getUid()",
+            security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN') or object.uid == user.getUid()",
         ),
         new Post(
             uriTemplate: self::COLLECTION_URI,

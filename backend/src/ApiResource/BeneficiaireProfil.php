@@ -35,7 +35,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
     operations: [
-        new Get(uriTemplate: self::ITEM_URI, uriVariables: ['uid', 'id']),
+        new Get(
+            uriTemplate: self::ITEM_URI,
+            uriVariables: ['uid', 'id'],
+            security: "is_granted('ROLE_PLANIFICATEUR') or is_granted('ROLE_MEDECIN')",
+        ),
         new Patch(
             uriTemplate: self::ITEM_URI,
             uriVariables: ['uid', 'id'],
@@ -105,7 +109,7 @@ final class BeneficiaireProfil
     }
 
     #[Groups([self::GROUP_OUT, self::GROUP_IN])]
-    #[ApiProperty(security: "is_granted('" . self::VOIR_PROFILS . "')")]
+    #[ApiProperty(security: "is_granted('" . self::VOIR_PROFILS . "') or is_granted('ROLE_MEDECIN')")]
     public ProfilBeneficiaire $profil {
         get {
             $prop = new ReflectionProperty(self::class, 'profil');
@@ -160,7 +164,7 @@ final class BeneficiaireProfil
      */
     #[Groups([self::GROUP_OUT, self::GROUP_IN])]
     #[Assert\All([new Assert\Type(TypologieHandicap::class)], groups: [self::GROUP_VALIDATION_IN])]
-    #[ApiProperty(security: "is_granted('" . self::VOIR_PROFILS . "')")]
+    #[ApiProperty(security: "is_granted('" . self::VOIR_PROFILS . "') or is_granted('ROLE_MEDECIN')")]
     public array $typologies {
         get {
             $prop = new ReflectionProperty(self::class, 'typologies');

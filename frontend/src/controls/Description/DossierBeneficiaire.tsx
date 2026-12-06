@@ -41,6 +41,7 @@ import { env } from "@/env";
 
 export default function DossierBeneficiaire(props: { beneficiaireId: string }): React.ReactElement {
   const user = useAuth().user;
+  const medecinSansGestionnaire = user?.isMedecin && !user.isGestionnaire;
   const [searchParams] = useSearchParams();
   const { data: beneficiaire } = useApi().useGetItem({
     path: "/utilisateurs/{uid}",
@@ -94,7 +95,9 @@ export default function DossierBeneficiaire(props: { beneficiaireId: string }): 
           ...Object.values(DOMAINES_AMENAGEMENTS_INFOS)
             .filter(
               (typeAmenagement) =>
-                user?.isGestionnaire || (user?.isRenfort && typeAmenagement.visibleRenfort),
+                user?.isGestionnaire ||
+                user?.isMedecin ||
+                (user?.isRenfort && typeAmenagement.visibleRenfort),
             )
             .map((domaineAmenagement) => {
               return {
@@ -152,17 +155,19 @@ export default function DossierBeneficiaire(props: { beneficiaireId: string }): 
                 },
               ]
             : []),
-          {
-            key: "entretiens",
-            label: (
-              <Space>
-                Synthèses d'entretiens
-                <EntretiensBadge utilisateurId={props.beneficiaireId} />
-              </Space>
-            ),
-            children: <TabEntretiens utilisateurId={props.beneficiaireId as string} />,
-            icon: <CalendarOutlined />,
-          },
+          medecinSansGestionnaire
+            ? null
+            : {
+                key: "entretiens",
+                label: (
+                  <Space>
+                    Synthèses d'entretiens
+                    <EntretiensBadge utilisateurId={props.beneficiaireId} />
+                  </Space>
+                ),
+                children: <TabEntretiens utilisateurId={props.beneficiaireId as string} />,
+                icon: <CalendarOutlined />,
+              },
           {
             key: "documents",
             label: <Space>Documents</Space>,

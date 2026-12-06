@@ -68,7 +68,11 @@ class VoirFichierVoter extends Voter
         }
 
         if ($this->security->isGranted(Utilisateur::ROLE_MEDECIN)
-            && ($subject->getAvisEse() !== null || !$subject->getReponses()->isEmpty())) {
+            && (
+                $subject->getAvisEse() !== null
+                || $subject->getPieceJointeBeneficiaire() !== null
+                || !$subject->getReponses()->isEmpty()
+            )) {
             return true;
         }
 

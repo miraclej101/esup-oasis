@@ -37,7 +37,13 @@ export const menuItemRecherche = (
   {
     key: "rechercher",
     icon: (
-      <Tooltip title="Rechercher un demandeur, un bénéficiaire ou un intervenant à partir de son nom, son prénom ou son email">
+      <Tooltip
+        title={
+          utilisateur.isMedecin
+            ? "Rechercher un demandeur ou un bénéficiaire à partir de son nom, son prénom, son identifiant ou son numéro anonyme"
+            : "Rechercher un demandeur, un bénéficiaire ou un intervenant à partir de son nom, son prénom, son identifiant ou son numéro anonyme"
+        }
+      >
         <Button
           type="text"
           className="bg-transparent pr-0 line-height-1"
@@ -59,7 +65,7 @@ export const menuItemRecherche = (
         utilisateur={utilisateur}
         onSelect={(individuId, role) => {
           function proceed(type: string) {
-            if (utilisateur.isGestionnaire) {
+            if (utilisateur.isGestionnaire || utilisateur.isMedecin) {
               navigate(`${type}/${individuId}`);
             } else {
               setDrawerUtilisateur({
@@ -77,7 +83,7 @@ export const menuItemRecherche = (
               proceed("/beneficiaires");
               break;
             case RoleValues.ROLE_INTERVENANT:
-              if (role)
+              if (!utilisateur.isMedecin)
                 setDrawerUtilisateur({
                   utilisateur: `/utilisateurs/${individuId}`,
                   role: role,

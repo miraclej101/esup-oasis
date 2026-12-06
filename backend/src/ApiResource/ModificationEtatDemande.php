@@ -42,7 +42,7 @@ use Symfony\Component\Serializer\Attribute\Ignore;
         ]),
     ],
     openapi: new Operation(tags: ['Demandes']),
-    security: "is_granted('ROLE_GESTIONNAIRE')",
+    security: "is_granted('ROLE_GESTIONNAIRE') or is_granted('ROLE_MEDECIN')",
     provider: ModificationEtatDemandeProvider::class,
     stateOptions: new Options(entityClass: \App\Entity\ModificationEtatDemande::class),
 )]
